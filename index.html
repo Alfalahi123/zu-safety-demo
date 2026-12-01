@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="ZU Safety: a tappable concept demo of a campus emergency app (IDS493 Capstone, Zayed University).">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>ZU Safety Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: the story column scrolls past a sticky phone that visitors can tap; on narrow screens the phone sits above the story. */
+:root {
+  --bg: #EFECE4;
+  --surface: #FFFFFF;
+  --surface-2: #E5E1D6;
+  --ink: #12303F;
+  --ink-2: #4B5C65;
+  --line: #D4CEC0;
+  --teal: #1F6B69;
+  --teal-ink: #FFFFFF;
+  --alert: #A9492A;
+  --alert-soft: #F6E1D6;
+  --ok: #2B7A4B;
+  --hero: #12303F;
+  --hero-ink: #F3F0E8;
+  --hero-ink-2: #BCCDD4;
+  --hero-accent: #F0956E;
+  --focus: #D9704A;
+  /* The phone keeps one light look in both page themes, like a real device screen. */
+  --app-bg: #F4F1EA;
+  --app-card: #FFFFFF;
+  --app-ink: #12303F;
+  --app-ink-2: #5A6A72;
+  --app-line: #E2DDD1;
+  --app-teal: #1F6B69;
+  --app-teal-soft: #DCEBEA;
+  --app-alert: #A9492A;
+  --app-alert-soft: #FBEAE2;
+  --app-ok: #2B7A4B;
+  --app-ok-soft: #DFF0E5;
+  --device: #0B1F2A;
+  --lock-1: #12303F;
+  --lock-2: #1F6B69;
+  --font-display: 'Montserrat', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+  --font-ar: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D222C; --surface: #14313E; --surface-2: #1A3B4A; --ink: #EDF1F2; --ink-2: #A7B8C0; --line: #2A4959;
+    --teal: #57B5B0; --teal-ink: #0D222C; --alert: #F0956E; --alert-soft: #3B2A24; --ok: #6CC793;
+    --hero: #09161D; --hero-ink: #F3F0E8; --hero-ink-2: #A9BCC4; --hero-accent: #F0956E; --focus: #F0956E;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D222C; --surface: #14313E; --surface-2: #1A3B4A; --ink: #EDF1F2; --ink-2: #A7B8C0; --line: #2A4959;
+  --teal: #57B5B0; --teal-ink: #0D222C; --alert: #F0956E; --alert-soft: #3B2A24; --ok: #6CC793;
+  --hero: #09161D; --hero-ink: #F3F0E8; --hero-ink-2: #A9BCC4; --hero-accent: #F0956E; --focus: #F0956E;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+p { margin: 0; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+svg.i { width: 1em; height: 1em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Hero ---------- */
+.hero { background: var(--hero); color: var(--hero-ink); margin-top: calc(-1 * env(safe-area-inset-top, 0px)); padding-top: calc(env(safe-area-inset-top, 0px) + 3rem); }
+.hero-inner { padding-block: 0 2.75rem; display: grid; gap: 1.25rem; max-width: 1180px; }
+.eyebrow { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hero-accent); }
+.hero h1 { font-weight: 800; font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.02; letter-spacing: -0.01em; }
+.hero h1 em { font-style: normal; color: var(--hero-accent); }
+.hero-lede { max-width: 40rem; font-size: 1.15rem; color: var(--hero-ink-2); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 999px; padding: 0.7rem 1.2rem; font-weight: 700; border: 2px solid transparent; }
+.btn .i { font-size: 1.1em; }
+.btn-hero { background: var(--hero-accent); color: #12303F; }
+.btn-hero-ghost { background: transparent; color: var(--hero-ink); border-color: rgba(243, 240, 232, 0.45); }
+.team { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; padding-top: 0.5rem; }
+.team div { display: grid; }
+.team strong { color: var(--hero-ink); font-weight: 700; }
+.team span { color: var(--hero-ink-2); font-size: 0.95rem; letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+.team .sup { padding-left: 2rem; border-left: 1px solid rgba(188, 205, 212, 0.35); }
+.demo-note { font-size: 0.9rem; color: var(--hero-ink-2); max-width: 44rem; }
+
+/* ---------- Layout ---------- */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-block: 2rem 1.5rem; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
+.stage-bar { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.chip-btn { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; padding: 0.45rem 0.9rem; font-size: 0.92rem; font-weight: 700; background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.chip-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.stage-hint { font-size: 0.88rem; color: var(--ink-2); text-align: center; max-width: 18rem; }
+@media (min-width: 900px) {
+  .layout { grid-template-columns: 330px minmax(0, 1fr); gap: 4rem; padding-block: 3rem 2rem; }
+  .stage-col { position: relative; }
+  .stage { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.25rem); }
+}
+
+/* ---------- Story ---------- */
+.story { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; min-width: 0; }
+.ch { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; align-content: center; gap: 0.9rem; padding: 1.75rem 0; border-top: 1px solid var(--line); }
+.ch:first-child { border-top: 0; padding-top: 0.25rem; }
+@media (min-width: 900px) { .ch { min-height: 62vh; } }
+.ch-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+.ch.way .ch-label { color: var(--alert); }
+.ch h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.12; font-weight: 800; }
+.ch p.body { max-width: 36rem; color: var(--ink); }
+.why { max-width: 36rem; font-size: 0.95rem; color: var(--ink-2); padding-left: 0.9rem; border-left: 3px solid var(--line); }
+.why strong { color: var(--ink); }
+.try { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.try-btn { display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 12px; padding: 0.7rem 1rem; font-weight: 700; background: var(--teal); color: var(--teal-ink); border: 0; }
+.try-btn.alt { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.try-btn.warn { background: var(--alert); color: var(--teal-ink); }
+.ch.is-active h2 { color: var(--ink); }
+.ch.is-active .ch-label::before { content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; margin-right: 0.5rem; vertical-align: 0.1em; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1rem; }
+.fact { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.1rem; display: grid; gap: 0.35rem; min-width: 0; }
+.fact b { font-family: var(--font-display); font-size: 1.9rem; line-height: 1; color: var(--alert); font-variant-numeric: tabular-nums; }
+.fact span { font-size: 0.95rem; }
+.fact small { font-size: 0.82rem; color: var(--ink-2); }
+
+.dash { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 1rem 1.2rem; display: grid; gap: 0.6rem; max-width: 30rem; }
+.dash-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; font-weight: 700; }
+.pill { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); }
+.dash-alert { font-size: 0.95rem; color: var(--ink-2); }
+.meter { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.meter span { display: block; height: 100%; width: 0; background: var(--teal); border-radius: 999px; transition: width 0.4s ease; }
+.dash-count { font-variant-numeric: tabular-nums; }
+.dash-count strong { font-family: var(--font-display); font-size: 1.4rem; }
+.dash-you { font-size: 0.95rem; color: var(--ink-2); }
+.dash-you.is-safe { color: var(--ok); font-weight: 700; }
+
+.targets { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; max-width: 40rem; }
+.target { border: 1px solid var(--line); border-radius: 12px; padding: 0.8rem 1rem; background: var(--surface); }
+.target b { display: block; font-family: var(--font-display); font-size: 1.35rem; color: var(--teal); }
+.target span { font-size: 0.92rem; color: var(--ink-2); }
+
+.foot { padding-block: 1.5rem 3rem; color: var(--ink-2); font-size: 0.9rem; display: grid; gap: 0.35rem; border-top: 1px solid var(--line); }
+.foot strong { color: var(--ink); }
+
+/* ---------- Phone ---------- */
+.phone { width: 322px; max-width: 100%; height: clamp(540px, calc(100vh - 150px), 620px); background: var(--device); border-radius: 46px; padding: 11px; box-shadow: 0 24px 48px rgba(9, 22, 29, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.06); position: relative; }
+.phone.shake { animation: shake 0.6s ease; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px) rotate(-1deg); } 40% { transform: translateX(6px) rotate(1deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
+.screen { height: 100%; border-radius: 36px; background: var(--app-bg); color: var(--app-ink); overflow: hidden; position: relative; display: flex; flex-direction: column; font-family: var(--font-body); }
+.screen.is-lock { background: linear-gradient(160deg, var(--lock-1), var(--lock-2)); color: #F3F0E8; }
+.statusbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 22px 4px; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.statusbar .sb-right { display: inline-flex; gap: 6px; align-items: center; }
+.demo-tag { font-size: 10px; letter-spacing: 0.08em; padding: 1px 6px; border-radius: 6px; background: rgba(169, 73, 42, 0.14); color: var(--app-alert); }
+.screen.is-lock .demo-tag { background: rgba(243, 240, 232, 0.18); color: #F3F0E8; }
+.sb-batt { width: 22px; height: 11px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
+.sb-batt::after { content: ""; position: absolute; inset: 1.5px 5px 1.5px 1.5px; background: currentColor; border-radius: 1px; }
+.view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.view[dir="rtl"] { font-family: var(--font-ar); }
+.homebar { height: 5px; width: 110px; border-radius: 3px; background: currentColor; opacity: 0.35; margin: 6px auto 8px; flex: none; }
+
+.app-head { display: flex; align-items: center; gap: 8px; padding: 6px 16px 10px; }
+.logo { width: 26px; height: 26px; border-radius: 8px; background: var(--app-teal); color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex: none; }
+.app-name { font-family: var(--font-display); font-weight: 700; font-size: 15px; flex: 1; }
+.back { background: none; border: 0; color: var(--app-ink); padding: 4px; display: inline-flex; font-size: 20px; }
+.lang { border: 1px solid var(--app-line); background: var(--app-card); color: var(--app-ink); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+.app-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 14px 12px; display: flex; flex-direction: column; gap: 10px; scrollbar-width: thin; }
+.app-body > *, .lock > * { flex-shrink: 0; }
+.app-actions { display: flex; gap: 8px; padding: 10px 14px 4px; border-top: 1px solid var(--app-line); background: var(--app-bg); }
+.app-actions > * { flex: 1; }
+
+.status-ok { display: flex; align-items: center; gap: 8px; background: var(--app-ok-soft); color: var(--app-ok); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 14px; }
+.campus { font-size: 13px; color: var(--app-ink-2); }
+.sos-big { margin: 6px auto 2px; width: 150px; height: 150px; border-radius: 50%; border: 0; background: var(--app-alert); color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; box-shadow: 0 0 0 10px var(--app-alert-soft); }
+.sos-word { font-family: var(--font-display); font-weight: 800; font-size: 34px; letter-spacing: 0.04em; }
+.sos-hint { font-size: 12px; font-weight: 600; opacity: 0.92; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.tile { background: var(--app-card); border: 1px solid var(--app-line); color: var(--app-ink); border-radius: 14px; padding: 12px 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 13px; font-weight: 700; text-align: start; }
+.tile .i { font-size: 18px; color: var(--app-teal); }
+.row-btn { display: flex; align-items: center; gap: 10px; width: 100%; background: var(--app-card); border: 1px solid var(--app-line); color: var(--app-ink); border-radius: 14px; padding: 12px; font-size: 14px; font-weight: 700; text-align: start; }
+.row-btn .i { color: var(--app-teal); font-size: 18px; }
+
+/* lock screen */
+.lock { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 18px 14px 12px; gap: 6px; }
+.lock-time { font-family: var(--font-display); font-weight: 700; font-size: 56px; line-height: 1; font-variant-numeric: tabular-nums; }
+.lock-date { font-size: 14px; opacity: 0.85; margin-bottom: 18px; }
+.notif { width: 100%; text-align: start; background: rgba(255, 255, 255, 0.95); color: var(--app-ink); border: 0; border-radius: 18px; padding: 12px; display: grid; gap: 4px; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
+.notif.pulse { animation: pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25), 0 0 0 0 rgba(240, 149, 110, 0.7); } 50% { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25), 0 0 0 8px rgba(240, 149, 110, 0); } }
+.notif-top { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--app-ink-2); }
+.notif-top .logo { width: 18px; height: 18px; border-radius: 5px; font-size: 11px; }
+.notif-now { margin-inline-start: auto; font-weight: 600; letter-spacing: 0; }
+.notif-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--app-alert); }
+.notif-title { font-weight: 700; font-size: 15px; }
+.notif-msg { font-size: 13px; }
+.lock-hint { margin-top: auto; font-size: 13px; opacity: 0.85; }
+
+/* alert */
+.alert-card { border-radius: 16px; overflow: hidden; background: var(--app-card); border: 1px solid var(--app-line); }
+.alert-tag { display: flex; align-items: center; gap: 6px; padding: 7px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #FFFFFF; background: var(--app-alert); }
+.alert-card.tone-teal .alert-tag { background: var(--app-teal); }
+.alert-in { padding: 10px 12px 12px; display: grid; gap: 5px; }
+.alert-in h3 { font-size: 19px; line-height: 1.15; font-weight: 800; }
+.view[dir="rtl"] .alert-in h3, .view[dir="rtl"] .app-name, .view[dir="rtl"] .sos-q, .view[dir="rtl"] .clear h3 { font-family: var(--font-ar); }
+.alert-place, .alert-from { display: flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--app-ink-2); }
+.alert-msg { font-size: 15px; font-weight: 600; }
+.alert-origin { font-size: 11.5px; color: var(--app-ink-2); background: var(--app-bg); border-radius: 8px; padding: 4px 8px; justify-self: start; }
+.verified { color: var(--app-teal); }
+.sec { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--app-ink-2); margin: 4px 0 0; }
+.view[dir="rtl"] .sec { letter-spacing: 0; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.step { width: 100%; display: flex; align-items: flex-start; gap: 9px; text-align: start; background: var(--app-card); border: 1px solid var(--app-line); border-radius: 12px; padding: 9px 10px; color: var(--app-ink); font-size: 13.5px; line-height: 1.3; }
+.step-n { width: 22px; height: 22px; border-radius: 50%; background: var(--app-teal-soft); color: var(--app-teal); font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.step.is-done { background: var(--app-teal-soft); border-color: transparent; }
+.step.is-done .step-n { background: var(--app-teal); color: #FFFFFF; }
+.step.is-done .step-t { text-decoration: line-through; text-decoration-color: rgba(18, 48, 63, 0.4); }
+.updates { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 12.5px; }
+.updates li { display: flex; gap: 8px; }
+.updates time { font-weight: 700; color: var(--app-ink-2); font-variant-numeric: tabular-nums; flex: none; }
+.btn-safe, .btn-call, .btn-primary { border: 0; border-radius: 14px; padding: 11px 8px; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn-safe { background: var(--app-teal); color: #FFFFFF; }
+.btn-call { background: var(--app-ink); color: #FFFFFF; }
+.btn-primary { background: var(--app-teal); color: #FFFFFF; width: 100%; }
+.safe-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 14px; background: var(--app-ok-soft); color: var(--app-ok); font-weight: 700; font-size: 13px; padding: 8px; text-align: center; }
+.sos-sent { display: flex; gap: 10px; align-items: flex-start; background: var(--app-teal-soft); color: var(--app-ink); border-radius: 14px; padding: 10px 12px; font-size: 13px; }
+.sos-sent .i { color: var(--app-teal); font-size: 20px; margin-top: 1px; }
+.sos-sent div { display: grid; gap: 2px; }
+
+/* sos */
+.sos-q { font-size: 19px; font-weight: 800; }
+.sos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sos-opt { background: var(--app-card); border: 2px solid var(--app-line); border-radius: 14px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--app-ink); }
+.sos-opt .i { font-size: 22px; color: var(--app-alert); }
+.sos-opt.is-on { border-color: var(--app-alert); background: var(--app-alert-soft); }
+.loc { display: flex; gap: 10px; align-items: flex-start; background: var(--app-card); border: 1px solid var(--app-line); border-radius: 14px; padding: 10px 12px; cursor: pointer; }
+.loc input { width: 20px; height: 20px; accent-color: var(--app-teal); margin: 2px 0 0; flex: none; }
+.loc span { display: grid; gap: 2px; font-size: 13px; }
+.loc small { color: var(--app-ink-2); font-size: 11.5px; }
+.sos-send { border: 0; border-radius: 14px; padding: 13px; background: var(--app-alert); color: #FFFFFF; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; }
+.sos-send:disabled { opacity: 0.45; cursor: not-allowed; }
+.link-btn { background: none; border: 0; color: var(--app-ink-2); font-weight: 600; font-size: 13px; padding: 6px; }
+.sending { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-weight: 700; padding: 20px; text-align: center; }
+.spinner { width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--app-alert-soft); border-top-color: var(--app-alert); animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* all clear */
+.clear { align-items: center; justify-content: center; text-align: center; gap: 12px; }
+.clear-badge { width: 76px; height: 76px; border-radius: 50%; background: var(--app-ok-soft); color: var(--app-ok); display: flex; align-items: center; justify-content: center; font-size: 38px; }
+.clear h3 { font-size: 24px; font-weight: 800; color: var(--app-ok); letter-spacing: 0.04em; }
+.clear p { font-size: 14px; max-width: 15rem; }
+
+/* call overlay */
+.call-ov { position: absolute; inset: 0; z-index: 5; background: linear-gradient(170deg, #0B1F2A, #12303F); color: #F3F0E8; display: flex; flex-direction: column; align-items: center; padding: 70px 20px 40px; gap: 8px; text-align: center; }
+.call-av { width: 84px; height: 84px; border-radius: 50%; background: var(--app-teal); display: flex; align-items: center; justify-content: center; font-size: 40px; margin-bottom: 8px; }
+.call-name { font-family: var(--font-display); font-weight: 700; font-size: 22px; }
+.call-status { font-size: 15px; opacity: 0.85; }
+.call-note { font-size: 12.5px; opacity: 0.7; max-width: 14rem; }
+.call-end { margin-top: auto; width: 64px; height: 64px; border-radius: 50%; border: 0; background: #C8402B; color: #FFFFFF; font-size: 28px; display: flex; align-items: center; justify-content: center; }
+.call-end .i { transform: rotate(135deg); }
+
+.toast { position: absolute; left: 50%; bottom: 74px; transform: translateX(-50%); background: var(--app-ink); color: #FFFFFF; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 8px 14px; white-space: nowrap; z-index: 6; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); }
+
+@media (prefers-reduced-motion: reduce) {
+  .phone.shake, .notif.pulse, .spinner { animation: none; }
+  .meter span { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <span class="eyebrow">ZU Safety · concept demo · IDS493 Capstone Project I</span>
+    <h1>Stay in class? Leave?<br>Go home? <em>Wait?</em></h1>
+    <p class="hero-lede">In an emergency, every student should get one clear message and the next safe step. Tap the phone, or use the buttons beside each step, to see what our app would do.</p>
+    <div class="hero-actions">
+      <button class="btn btn-hero" id="play-hero" type="button" data-play aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z"/></svg><span>Play the demo</span></button>
+      <button class="btn btn-hero-ghost" id="try-hero" type="button" data-do="flood">Try a flood warning</button>
+    </div>
+    <div class="team">
+      <div><strong>Mansour Abdulla Alfalahi</strong><span>ID 202205486</span></div>
+      <div><strong>Saif Ali</strong><span>ID 202313849</span></div>
+      <div class="sup"><strong>Dr. Muhammad Imran Taj</strong><span>Supervisor</span></div>
+    </div>
+    <p class="demo-note">Sample content for the Capstone Exhibition. The demo is not connected to ZU systems, and nothing you tap is sent anywhere.</p>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <div class="stage-col">
+    <div class="stage" id="stage">
+      <div class="phone" id="phone">
+        <div class="screen" id="screen">
+          <div class="statusbar"><span id="clock">10:05</span><span class="sb-right"><span class="demo-tag">DEMO</span><svg class="i" viewBox="0 0 24 24"><path d="M5 18h.01M9 18v-3M13 18v-6M17 18v-9"/></svg><span class="sb-batt" aria-hidden="true"></span></span></div>
+          <div class="view" id="view"></div>
+          <div class="homebar" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="stage-bar">
+        <button class="chip-btn" id="play-stage" type="button" data-play aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z"/></svg><span>Play the demo</span></button>
+        <button class="chip-btn" id="reset" type="button" data-do="reset"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4"/></svg><span>Reset</span></button>
+      </div>
+      <p class="stage-hint">Everything on this phone can be tapped.</p>
+    </div>
+  </div>
+
+  <div class="story">
+    <section class="ch" id="ch-problem" data-ch>
+      <span class="ch-label">The problem</span>
+      <h2>The message arrives. The next step often doesn't.</h2>
+      <p class="body">Students hear about an emergency through email, alarms, WhatsApp groups and classmates. If the official message is vague, they look elsewhere first, and that costs time.</p>
+      <div class="facts">
+        <div class="fact"><b>26%</b><span>of 86 UK safety apps give any safety information.</span><small>Ford et al. (2022)</small></div>
+        <div class="fact"><b>126</b><span>real evacuation videos: alarms alone were linked to slower responses than staff pointing to the exits.</span><small>van der Wal et al. (2021)</small></div>
+        <div class="fact"><b>254.8 mm</b><span>of rain in 24 hours at one gauge in the April 2024 UAE floods.</span><small>Hussein et al. (2025)</small></div>
+      </div>
+    </section>
+
+    <section class="ch way" id="ch-staff" data-ch>
+      <span class="ch-label">Way in 1 · ZU Security sends it</span>
+      <h2>Security staff choose the hazard and who needs to know.</h2>
+      <p class="body">Only students in the affected buildings get the alert, so nobody learns to ignore it. Send one and watch the phone.</p>
+      <div class="try">
+        <button class="try-btn warn" type="button" data-do="flood"><svg class="i" viewBox="0 0 24 24"><path d="M3 7c3 -2 6 -2 9 0s6 2 9 0M3 17c3 -2 6 -2 9 0s6 2 9 0M3 12c3 -2 6 -2 9 0s6 2 9 0"/></svg>Send a flood warning</button>
+        <button class="try-btn alt" type="button" data-do="lockdown"><svg class="i" viewBox="0 0 24 24"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2zM8 11v-4a4 4 0 1 1 8 0v4"/></svg>Send a lockdown alert</button>
+      </div>
+      <p class="why"><strong>Why:</strong> too many irrelevant alerts make people switch them off (Sutton &amp; Wood, 2025).</p>
+    </section>
+
+    <section class="ch" id="ch-steps" data-ch>
+      <span class="ch-label">Clear steps</span>
+      <h2>One message: what happened, where, who sent it, and what to do now.</h2>
+      <p class="body">Opening the alert shows numbered steps. Tap a step when it's done. The "ZU Security, official" line tells students the message is real.</p>
+      <div class="try">
+        <button class="try-btn" type="button" data-do="open">Open the alert</button>
+        <button class="try-btn alt" type="button" data-do="tick">Tick the next step</button>
+      </div>
+      <p class="why"><strong>Why:</strong> people act on clear, trusted messages that name an action (Mowbray et al., 2024).</p>
+    </section>
+
+    <section class="ch" id="ch-safe" data-ch>
+      <span class="ch-label">Check in</span>
+      <h2>One tap tells security you are safe.</h2>
+      <p class="body">Staff see who has checked in, without cameras or tracking. Tap "I'm safe" on the phone and watch the staff view below update.</p>
+      <div class="try"><button class="try-btn" type="button" data-do="safe"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></svg>Tap "I'm safe"</button></div>
+      <div class="dash" id="dash" aria-live="polite">
+        <div class="dash-head"><span>Staff view</span><span class="pill">Simulated</span></div>
+        <p class="dash-alert" id="dash-alert">No active alert</p>
+        <div class="meter" aria-hidden="true"><span id="dash-bar"></span></div>
+        <p class="dash-count"><strong id="dash-n">0</strong> of <span id="dash-total">120</span> students checked in safe</p>
+        <p class="dash-you" id="dash-you">You: not checked in yet</p>
+      </div>
+    </section>
+
+    <section class="ch way" id="ch-sos" data-ch>
+      <span class="ch-label">Way in 2 · A student presses SOS</span>
+      <h2>A classmate faints. Help is two taps away.</h2>
+      <p class="body">The student presses SOS, picks what is happening and decides whether to share their building and floor. ZU Security and the clinic are told, and the student gets first-aid steps while help comes.</p>
+      <div class="try">
+        <button class="try-btn" type="button" data-do="sos-open">Open SOS</button>
+        <button class="try-btn warn" type="button" data-do="sos-medical">Send a medical SOS</button>
+      </div>
+      <p class="why"><strong>Why:</strong> in a campus fire drill, an alert app reached responders in about 30 seconds, against about 90 seconds for a phone call (Repanovici et al., 2022).</p>
+    </section>
+
+    <section class="ch way" id="ch-sensor" data-ch>
+      <span class="ch-label">Way in 3 · The fire alarm sends it</span>
+      <h2>When a building's alarm goes off, the alert goes out by itself.</h2>
+      <p class="body">Nobody has to type anything. Students in that building get the fire steps straight away.</p>
+      <div class="try"><button class="try-btn warn" type="button" data-do="fire"><svg class="i" viewBox="0 0 24 24"><path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.621 -2.333 5.588c0 3.704 3.134 6.706 7 6.706s7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235"/></svg>Set off the F-wing fire alarm</button></div>
+      <p class="why"><strong>Why:</strong> a sensor prototype sent fire alerts in 1 to 4 seconds over Wi-Fi (Huaman Castañeda et al., 2024).</p>
+    </section>
+
+    <section class="ch" id="ch-call" data-ch>
+      <span class="ch-label">Backup</span>
+      <h2>A call button that is always there.</h2>
+      <p class="body">In real use, an app can be slower than a phone call, so one tap to ZU Security stays on every alert screen.</p>
+      <div class="try"><button class="try-btn" type="button" data-do="call"><svg class="i" viewBox="0 0 24 24"><path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/></svg>Call ZU Security (demo)</button></div>
+      <p class="why"><strong>Why:</strong> in Saudi Arabia, an ambulance arrived within 8 minutes for 53.6% of phone calls but 35.5% of app requests (Aljabri &amp; Albinali, 2022).</p>
+    </section>
+
+    <section class="ch" id="ch-lang" data-ch>
+      <span class="ch-label">Arabic and English</span>
+      <h2>Every message in the student's language.</h2>
+      <p class="body">Switch the phone between English and Arabic. The alert, the steps and the buttons all change.</p>
+      <div class="try">
+        <button class="try-btn" type="button" data-do="ar">عرض بالعربية</button>
+        <button class="try-btn alt" type="button" data-do="en">Show in English</button>
+      </div>
+    </section>
+
+    <section class="ch" id="ch-clear" data-ch>
+      <span class="ch-label">The end of the event</span>
+      <h2>An "all clear" closes every alert.</h2>
+      <p class="body">Students know when it is over, so they do not have to rely on rumours.</p>
+      <div class="try"><button class="try-btn" type="button" data-do="clear"><svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5l10 -10"/></svg>Send the all clear</button></div>
+    </section>
+
+    <section class="ch" id="ch-next" data-ch>
+      <span class="ch-label">What comes next</span>
+      <h2>Next semester we test it with ZU students.</h2>
+      <p class="body">After ethics approval in Capstone II (Spring 2027), we will survey 40 to 60 students, interview 6 to 10, build the clickable prototype and test it with 8 to 10 students. These are the targets it has to meet:</p>
+      <div class="targets">
+        <div class="target"><b>80%</b><span>understand the alert: what, where, and what to do</span></div>
+        <div class="target"><b>80%</b><span>finish the steps and the SOS without help</span></div>
+        <div class="target"><b>68+</b><span>usability score (System Usability Scale)</span></div>
+        <div class="target"><b>70%</b><span>would trust the alert and keep notifications on</span></div>
+      </div>
+      <div class="try"><button class="try-btn alt" type="button" data-do="reset">Reset the demo</button></div>
+    </section>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <p><strong>Improving Campus Safety Through a Mobile Emergency Application</strong> · IDS493 Capstone Project I · Zayed University, Abu Dhabi</p>
+  <p>Mansour Abdulla Alfalahi (202205486) · Saif Ali (202313849) · Supervisor: Dr. Muhammad Imran Taj</p>
+  <p>Concept demo with sample content. Places, steps and numbers in the phone are examples; staff counts are simulated. Not connected to ZU systems.</p>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var ICONS = {
+    shield: '<path d="M12 3a12 12 0 0 0 8.5 3a12 12 0 0 1 -8.5 15a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3"/>',
+    check: '<path d="M5 12l5 5l10 -10"/>',
+    phone: '<path d="M5 4h4l2 5l-2.5 1.5a11 11 0 0 0 5 5l1.5 -2.5l5 2v4a2 2 0 0 1 -2 2a16 16 0 0 1 -15 -15a2 2 0 0 1 2 -2"/>',
+    wave: '<path d="M3 7c3 -2 6 -2 9 0s6 2 9 0M3 17c3 -2 6 -2 9 0s6 2 9 0M3 12c3 -2 6 -2 9 0s6 2 9 0"/>',
+    lock: '<path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2zM8 11v-4a4 4 0 1 1 8 0v4"/>',
+    flame: '<path d="M12 10.941c2.333 -3.308 .167 -7.823 -1 -8.941c0 3.395 -2.235 5.299 -3.667 6.706c-1.43 1.408 -2.333 3.621 -2.333 5.588c0 3.704 3.134 6.706 7 6.706s7 -3.002 7 -6.706c0 -1.712 -1.232 -4.403 -2.333 -5.588c-2.084 3.353 -3.257 3.353 -4.667 2.235"/>',
+    cross: '<path d="M10 4h4v6h6v4h-6v6h-4v-6h-6v-4h6z"/>',
+    band: '<path d="M14 6l4 4M6 14l4 4M5 15l10 -10a2.83 2.83 0 0 1 4 4l-10 10a2.83 2.83 0 0 1 -4 -4zM11 11h.01M13 13h.01"/>',
+    alert: '<path d="M12 9v4M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0zM12 16h.01"/>',
+    pin: '<path d="M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"/>',
+    book: '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6v13M12 6v13M21 6v13"/>',
+    back: '<path d="M15 6l-6 6l6 6"/>',
+    fwd: '<path d="M9 6l6 6l-6 6"/>',
+    play: '<path d="M7 4v16l13 -8z"/>',
+    stop: '<path d="M6 5h4v14h-4zM14 5h4v14h-4z"/>'
+  };
+  function ic(name) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>'; }
+
+  var T = {
+    en: {
+      noAlerts: 'No active alerts', campus: 'Abu Dhabi campus', sosHint: 'Press for help', report: 'Report an incident', guides: 'Safety guides',
+      callSec: 'Call security', emergencyAlert: 'EMERGENCY ALERT', yourSos: 'YOUR SOS', official: 'ZU Security, official', whatNow: 'What to do now',
+      updates: 'Updates', imSafe: 'I’m safe', markedSafe: 'Marked safe at', allClear: 'ALL CLEAR',
+      allClearMsg: 'The alert has ended. You can carry on as normal.', backHome: 'Back to home', whatHappening: 'What is happening?',
+      medical: 'Medical', injury: 'Injury', fire: 'Fire or smoke', threat: 'Security threat',
+      shareLoc: 'Share my building and floor', shareLocNote: 'Shared only with ZU Security, only for this SOS.', sendSos: 'Send SOS',
+      sending: 'Sending to ZU Security…', sosSent: 'SOS sent', sosSentMsg: 'ZU Security and the campus clinic know. Help is on the way.',
+      locNotShared: 'Location not shared. Security may call you.', calling: 'Calling…', demoCall: 'Demo only. No real call is made.',
+      endCall: 'End call', tapOpen: 'Tap the alert to open it', now: 'now', cancel: 'Cancel', arrived: 'Help has arrived',
+      safeToast: 'Security can see you’re safe', guideTitle: 'Safety guides', guideNote: 'Read these any time, before an emergency.',
+      reportedByYou: 'Reported by you', lang: 'عربي', back: 'Back'
+    },
+    ar: {
+      noAlerts: 'لا توجد تنبيهات حالية', campus: 'حرم أبوظبي', sosHint: 'اضغط لطلب المساعدة',
+      report: 'الإبلاغ عن حادث', guides: 'إرشادات السلامة',
+      callSec: 'اتصل بالأمن', emergencyAlert: 'تنبيه طارئ', yourSos: 'استغاثتك',
+      official: 'أمن جامعة زايد، رسمي', whatNow: 'ماذا تفعل الآن',
+      updates: 'آخر المستجدات', imSafe: 'أنا بأمان', markedSafe: 'سُجّلت بأمان الساعة',
+      allClear: 'زال الخطر', allClearMsg: 'انتهى التنبيه. يمكنك متابعة يومك كالمعتاد.',
+      backHome: 'العودة إلى الرئيسية', whatHappening: 'ماذا يحدث؟',
+      medical: 'حالة طبية', injury: 'إصابة', fire: 'حريق أو دخان', threat: 'تهديد أمني',
+      shareLoc: 'مشاركة المبنى والطابق', shareLocNote: 'يُشارَك مع أمن الجامعة فقط، ولهذا البلاغ فقط.',
+      sendSos: 'إرسال الاستغاثة', sending: 'جارٍ الإرسال إلى أمن الجامعة…',
+      sosSent: 'تم إرسال الاستغاثة', sosSentMsg: 'تم إبلاغ أمن الجامعة وعيادة الحرم. المساعدة في الطريق.',
+      locNotShared: 'لم تتم مشاركة الموقع. قد يتصل بك الأمن.', calling: 'جارٍ الاتصال…',
+      demoCall: 'عرض تجريبي فقط. لا تُجرى مكالمة حقيقية.', endCall: 'إنهاء المكالمة',
+      tapOpen: 'اضغط على التنبيه لفتحه', now: 'الآن', cancel: 'إلغاء', arrived: 'وصلت المساعدة',
+      safeToast: 'يرى الأمن أنك بأمان', guideTitle: 'إرشادات السلامة', guideNote: 'اقرأها في أي وقت، قبل وقوع أي طارئ.',
+      reportedByYou: 'أبلغت عنه أنت', lang: 'English', back: 'رجوع'
+    }
+  };
+
+  var SC = {
+    flood: { icon: 'wave', tone: 'alert',
+      en: { title: 'Flood warning', place: 'Abu Dhabi campus', msg: 'Stay inside. Avoid the car park.',
+        steps: ['Stay inside your building.', 'Do not go to the car park or drive.', 'Keep away from flooded areas.', 'Tap “I’m safe” so security knows you are fine.'],
+        updates: ['Alert sent to everyone on the Abu Dhabi campus.', 'Next update in 15 minutes.'], origin: 'Sent by ZU Security' },
+      ar: { title: 'تحذير من الفيضانات', place: 'حرم أبوظبي', msg: 'ابقَ داخل المبنى. تجنّب موقف السيارات.',
+        steps: ['ابقَ داخل مبناك.', 'لا تذهب إلى موقف السيارات ولا تقُد سيارتك.', 'ابتعد عن المناطق المغمورة بالمياه.', 'اضغط «أنا بأمان» ليعرف الأمن أنك بخير.'],
+        updates: ['أُرسل التنبيه إلى جميع الموجودين في حرم أبوظبي.', 'التحديث التالي خلال 15 دقيقة.'], origin: 'أرسله أمن الجامعة' } },
+    lockdown: { icon: 'lock', tone: 'alert',
+      en: { title: 'Lockdown', place: 'Building B', msg: 'Stay where you are and lock the door.',
+        steps: ['Get into the nearest room and lock or block the door.', 'Silence your phone and stay away from doors and windows.', 'Do not leave until the all clear.', 'Tap “I’m safe” so security knows you are safe.'],
+        updates: ['Alert sent to everyone in Building B.', 'ZU Security is responding.'], origin: 'Sent by ZU Security' },
+      ar: { title: 'إغلاق أمني', place: 'المبنى B', msg: 'ابقَ في مكانك وأغلق الباب.',
+        steps: ['ادخل أقرب غرفة وأغلق الباب أو سُدّه.', 'اجعل هاتفك صامتًا وابتعد عن الأبواب والنوافذ.', 'لا تغادر حتى يُعلَن زوال الخطر.', 'اضغط «أنا بأمان» ليعرف الأمن أنك بأمان.'],
+        updates: ['أُرسل التنبيه إلى جميع الموجودين في المبنى B.', 'أمن الجامعة يتعامل مع الموقف.'], origin: 'أرسله أمن الجامعة' } },
+    fire: { icon: 'flame', tone: 'alert',
+      en: { title: 'Fire alarm', place: 'F-wing, floor 2', msg: 'Leave the building now by the nearest exit.',
+        steps: ['Leave now by the nearest exit. Do not use the lifts.', 'Leave your belongings behind.', 'Go to your building’s assembly point.', 'Tap “I’m safe” when you get there.'],
+        updates: ['The F-wing fire alarm sent this alert automatically.', 'ZU Security is on the way.'], origin: 'Sent automatically by the F-wing fire alarm' },
+      ar: { title: 'إنذار حريق', place: 'الجناح F، الطابق 2', msg: 'غادر المبنى الآن من أقرب مخرج.',
+        steps: ['غادر الآن من أقرب مخرج، ولا تستخدم المصاعد.', 'اترك أغراضك خلفك.', 'توجّه إلى نقطة التجمع الخاصة بمبناك.', 'اضغط «أنا بأمان» عند وصولك.'],
+        updates: ['أرسل إنذار الحريق في الجناح F هذا التنبيه تلقائيًا.', 'أمن الجامعة في الطريق.'], origin: 'أرسله إنذار الحريق في الجناح F تلقائيًا' } },
+    medical: { icon: 'cross', tone: 'teal',
+      en: { title: 'Medical help is coming', place: 'F-wing, floor 2', msg: 'Stay with the person until help arrives.',
+        steps: ['Stay with the person and keep people back.', 'Check that they are breathing.', 'Wait for the clinic team. They know where you are.', 'If they stop breathing, call 998 now.'],
+        updates: ['Your SOS reached ZU Security.', 'The campus clinic team is on the way.'], origin: 'Reported by you' },
+      ar: { title: 'المساعدة الطبية في الطريق', place: 'الجناح F، الطابق 2', msg: 'ابقَ مع الشخص حتى تصل المساعدة.',
+        steps: ['ابقَ مع الشخص وأبعد الناس عن المكان.', 'تأكّد من أنه يتنفس.', 'انتظر فريق العيادة، فهم يعرفون موقعك.', 'إذا توقف عن التنفس، اتصل بالرقم 998 فورًا.'],
+        updates: ['وصلت استغاثتك إلى أمن الجامعة.', 'فريق عيادة الحرم في الطريق.'], origin: 'أبلغت عنه أنت' } }
+  };
+  var SOS_MAP = { medical: 'medical', injury: 'medical', fire: 'fire', threat: 'lockdown' };
+  var GUIDE_ORDER = ['fire', 'medical', 'flood', 'lockdown'];
+
+  var S = {};
+  function fresh() {
+    S = { screen: 'lock', scen: 'flood', lang: S.lang || 'en', done: [], safeAt: null, alertAt: null, t0: Date.now(),
+      sos: { type: null, loc: false }, sosSent: false, calling: false, guide: null, toast: '' };
+  }
+
+  var view = document.getElementById('view');
+  var screenEl = document.getElementById('screen');
+  var phone = document.getElementById('phone');
+  var stage = document.getElementById('stage');
+  var desktop = window.matchMedia('(min-width: 900px)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function t(k) { return (T[S.lang] && T[S.lang][k]) || T.en[k] || k; }
+  function sc(key) { var d = SC[key || S.scen]; return d ? (d[S.lang] || d.en) : null; }
+  function hhmm(ms) { var d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function dateStr() {
+    try { return new Date().toLocaleDateString(S.lang === 'ar' ? 'ar-AE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+    catch (e) { return ''; }
+  }
+
+  function head(withBack) {
+    return '<div class="app-head">' +
+      (withBack ? '<button class="back" type="button" data-act="home" aria-label="' + esc(t('back')) + '">' + ic(S.lang === 'ar' ? 'fwd' : 'back') + '</button>' : '') +
+      '<span class="logo">' + ic('shield') + '</span><span class="app-name">ZU Safety</span>' +
+      '<button class="lang" type="button" data-act="lang" aria-label="Switch language">' + esc(t('lang')) + '</button></div>';
+  }
+
+  function vHome() {
+    return head(false) + '<div class="app-body">' +
+      '<div class="status-ok">' + ic('check') + '<span>' + esc(t('noAlerts')) + '</span></div>' +
+      '<p class="campus">' + esc(t('campus')) + '</p>' +
+      '<button class="sos-big" type="button" data-act="sos"><span class="sos-word">SOS</span><span class="sos-hint">' + esc(t('sosHint')) + '</span></button>' +
+      '<div class="tiles"><button class="tile" type="button" data-act="sos">' + ic('alert') + '<span>' + esc(t('report')) + '</span></button>' +
+      '<button class="tile" type="button" data-act="guides">' + ic('book') + '<span>' + esc(t('guides')) + '</span></button></div>' +
+      '<button class="row-btn" type="button" data-act="call">' + ic('phone') + '<span>' + esc(t('callSec')) + '</span></button>' +
+      '</div>';
+  }
+
+  function vLock() {
+    var s = sc();
+    return '<div class="lock"><div class="lock-time">' + hhmm(S.t0) + '</div><div class="lock-date">' + esc(dateStr()) + '</div>' +
+      '<button class="notif pulse" type="button" data-act="open">' +
+      '<span class="notif-top"><span class="logo">' + ic('shield') + '</span><span>ZU SAFETY</span><span class="notif-now">' + esc(t('now')) + '</span></span>' +
+      '<span class="notif-tag">' + esc(t('emergencyAlert')) + '</span>' +
+      '<span class="notif-title">' + esc(s.title) + ' · ' + esc(s.place) + '</span>' +
+      '<span class="notif-msg">' + esc(s.msg) + '</span></button>' +
+      '<span class="lock-hint">' + esc(t('tapOpen')) + '</span></div>';
+  }
+
+  function vAlert() {
+    var k = SC[S.scen], s = sc();
+    var place = (S.sosSent && !S.sos.loc) ? t('locNotShared') : s.place;
+    var origin = S.sosSent ? t('reportedByYou') : s.origin;
+    var steps = s.steps.map(function (st, i) {
+      var d = !!S.done[i];
+      return '<li><button class="step' + (d ? ' is-done' : '') + '" type="button" data-act="step" data-i="' + i + '" aria-pressed="' + d + '">' +
+        '<span class="step-n">' + (d ? ic('check') : (i + 1)) + '</span><span class="step-t">' + esc(st) + '</span></button></li>';
+    }).join('');
+    var ups = s.updates.map(function (u, i) { return '<li><time>' + hhmm(S.t0 + i * 120000) + '</time><span>' + esc(u) + '</span></li>'; }).join('');
+    var top = S.sosSent ? '<div class="sos-sent">' + ic('check') + '<div><strong>' + esc(t('sosSent')) + '</strong><span>' + esc(t('sosSentMsg')) + '</span></div></div>' : '';
+    var actions;
+    if (S.sosSent) {
+      actions = '<button class="btn-safe" type="button" data-act="arrived">' + esc(t('arrived')) + '</button>';
+    } else if (S.safeAt) {
+      actions = '<span class="safe-chip">' + ic('check') + esc(t('markedSafe')) + ' ' + esc(S.safeAt) + '</span>';
+    } else {
+      actions = '<button class="btn-safe" type="button" data-act="safe">' + ic('check') + esc(t('imSafe')) + '</button>';
+    }
+    actions += '<button class="btn-call" type="button" data-act="call">' + ic('phone') + esc(t('callSec')) + '</button>';
+    return head(true) + '<div class="app-body">' + top +
+      '<article class="alert-card tone-' + k.tone + '"><span class="alert-tag">' + ic(k.icon) + esc(S.sosSent ? t('yourSos') : t('emergencyAlert')) + '</span>' +
+      '<div class="alert-in"><h3>' + esc(s.title) + '</h3>' +
+      '<p class="alert-place">' + ic('pin') + '<span>' + esc(place) + '</span></p>' +
+      '<p class="alert-msg">' + esc(s.msg) + '</p>' +
+      '<p class="alert-from"><span class="verified">' + ic('shield') + '</span><span>' + esc(t('official')) + '</span><span>· ' + hhmm(S.t0) + '</span></p>' +
+      '<p class="alert-origin">' + esc(origin) + '</p></div></article>' +
+      '<h4 class="sec">' + esc(t('whatNow')) + '</h4><ol class="steps">' + steps + '</ol>' +
+      '<h4 class="sec">' + esc(t('updates')) + '</h4><ul class="updates">' + ups + '</ul>' +
+      '</div><div class="app-actions">' + actions + '</div>';
+  }
+
+  function vSos() {
+    var opts = [['medical', 'cross'], ['injury', 'band'], ['fire', 'flame'], ['threat', 'alert']].map(function (o) {
+      var on = S.sos.type === o[0];
+      return '<button class="sos-opt' + (on ? ' is-on' : '') + '" type="button" data-act="pick" data-k="' + o[0] + '" aria-pressed="' + on + '">' + ic(o[1]) + '<span>' + esc(t(o[0])) + '</span></button>';
+    }).join('');
+    return head(true) + '<div class="app-body"><h3 class="sos-q">' + esc(t('whatHappening')) + '</h3><div class="sos-grid">' + opts + '</div>' +
+      '<label class="loc" for="loc-share"><input type="checkbox" id="loc-share" data-act="loc"' + (S.sos.loc ? ' checked' : '') + '>' +
+      '<span><strong>' + esc(t('shareLoc')) + '</strong><small>' + esc(t('shareLocNote')) + '</small></span></label>' +
+      '<button class="sos-send" type="button" data-act="send"' + (S.sos.type ? '' : ' disabled') + '>' + esc(t('sendSos')) + '</button>' +
+      '<button class="link-btn" type="button" data-act="home">' + esc(t('cancel')) + '</button></div>';
+  }
+
+  function vSending() {
+    return head(false) + '<div class="sending"><span class="spinner" aria-hidden="true"></span><span>' + esc(t('sending')) + '</span></div>';
+  }
+
+  function vClear() {
+    return head(false) + '<div class="app-body clear"><div class="clear-badge">' + ic('check') + '</div><h3>' + esc(t('allClear')) + '</h3>' +
+      '<p>' + esc(t('allClearMsg')) + '</p><p class="alert-from"><span class="verified">' + ic('shield') + '</span><span>' + esc(t('official')) + '</span></p>' +
+      '<button class="btn-primary" type="button" data-act="home">' + esc(t('backHome')) + '</button></div>';
+  }
+
+  function vGuides() {
+    if (S.guide) {
+      var g = sc(S.guide);
+      return head(true) + '<div class="app-body"><h3 class="sos-q">' + esc(g.title) + '</h3><ol class="steps">' +
+        g.steps.map(function (st, i) { return '<li><span class="step"><span class="step-n">' + (i + 1) + '</span><span class="step-t">' + esc(st) + '</span></span></li>'; }).join('') +
+        '</ol><button class="link-btn" type="button" data-act="guides">' + esc(t('guideTitle')) + '</button></div>';
+    }
+    return head(true) + '<div class="app-body"><h3 class="sos-q">' + esc(t('guideTitle')) + '</h3><p class="campus">' + esc(t('guideNote')) + '</p>' +
+      GUIDE_ORDER.map(function (k) { return '<button class="row-btn" type="button" data-act="guide" data-k="' + k + '">' + ic(SC[k].icon) + '<span>' + esc(sc(k).title) + '</span></button>'; }).join('') + '</div>';
+  }
+
+  function vCall() {
+    return '<div class="call-ov" dir="ltr"><div class="call-av">' + ic('shield') + '</div><p class="call-name">ZU Security</p><p class="call-status">' + esc(t('calling')) + '</p>' +
+      '<p class="call-note">' + esc(t('demoCall')) + '</p><button class="call-end" type="button" data-act="hang" aria-label="' + esc(t('endCall')) + '">' + ic('phone') + '</button></div>';
+  }
+
+  function render() {
+    var html;
+    switch (S.screen) {
+      case 'lock': html = vLock(); break;
+      case 'alert': html = vAlert(); break;
+      case 'sos': html = vSos(); break;
+      case 'sending': html = vSending(); break;
+      case 'clear': html = vClear(); break;
+      case 'guides': html = vGuides(); break;
+      default: html = vHome();
+    }
+    if (S.calling) html += vCall();
+    if (S.toast) html += '<div class="toast" role="status">' + esc(S.toast) + '</div>';
+    view.innerHTML = html;
+    view.setAttribute('dir', S.lang === 'ar' ? 'rtl' : 'ltr');
+    view.setAttribute('lang', S.lang);
+    screenEl.classList.toggle('is-lock', S.screen === 'lock' && !S.calling);
+    document.getElementById('clock').textContent = hhmm(Date.now());
+    renderDash();
+  }
+
+  /* ---------- simulated staff view ---------- */
+  var dash = { n: 0, total: 120, label: 'No active alert', timer: null, you: null };
+  var STEP_PATTERN = [3, 2, 4, 1, 3, 2, 2, 3, 1, 4];
+  function startDash(label) {
+    stopDash();
+    dash.n = 0; dash.you = null; dash.label = label;
+    var i = 0;
+    dash.timer = setInterval(function () {
+      var cap = Math.round(dash.total * 0.85) - (dash.you ? 0 : 1);
+      if (dash.n >= cap) { stopDash(); return; }
+      dash.n = Math.min(cap, dash.n + STEP_PATTERN[i % STEP_PATTERN.length]);
+      i += 1;
+      renderDash();
+    }, 900);
+  }
+  function stopDash() { if (dash.timer) { clearInterval(dash.timer); dash.timer = null; } }
+  function renderDash() {
+    var n = dash.n + (dash.you ? 1 : 0);
+    document.getElementById('dash-n').textContent = n;
+    document.getElementById('dash-total').textContent = dash.total;
+    document.getElementById('dash-bar').style.width = Math.min(100, (n / dash.total) * 100) + '%';
+    document.getElementById('dash-alert').textContent = dash.label;
+    var you = document.getElementById('dash-you');
+    you.textContent = dash.you ? 'You: checked in safe at ' + dash.you : 'You: not checked in yet';
+    you.classList.toggle('is-safe', !!dash.you);
+  }
+
+  /* ---------- actions ---------- */
+  var toastTimer = null;
+  function toast(msg) {
+    S.toast = msg; render();
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { S.toast = ''; render(); }, 2400);
+  }
+  function shake() {
+    if (reduce.matches) return;
+    phone.classList.remove('shake'); void phone.offsetWidth; phone.classList.add('shake');
+  }
+  function label(key) {
+    var en = SC[key].en;
+    return 'Active: ' + en.title + ', ' + en.place + ' (sent ' + hhmm(Date.now()) + ')';
+  }
+
+  function trigger(key) {
+    clearTimeout(sendTimer);
+    var lang = S.lang;
+    fresh(); S.lang = lang; S.scen = key; S.screen = 'lock'; S.t0 = Date.now();
+    startDash(label(key));
+    render(); shake();
+  }
+  function ensureAlert() {
+    if (S.screen === 'lock' && S.scen) { S.screen = 'alert'; render(); return; }
+    if (S.screen !== 'alert' || S.sosSent) { trigger('flood'); S.screen = 'alert'; render(); }
+  }
+  function openAlert() { if (S.scen && S.screen === 'lock') { S.screen = 'alert'; render(); } else ensureAlert(); }
+  function tickNext() {
+    ensureAlert();
+    var n = sc().steps.length;
+    for (var i = 0; i < n; i++) { if (!S.done[i]) { S.done[i] = true; break; } }
+    render();
+  }
+  function markSafe() {
+    ensureAlert();
+    if (S.sosSent) return;
+    if (!S.safeAt) { S.safeAt = hhmm(Date.now()); dash.you = S.safeAt; }
+    toast(t('safeToast'));
+  }
+  function openSos() { clearTimeout(sendTimer); S.calling = false; S.screen = 'sos'; S.sos = { type: null, loc: false }; S.sosSent = false; render(); }
+  var sendTimer = null;
+  function sendSos() {
+    if (!S.sos.type) return;
+    S.screen = 'sending'; render();
+    clearTimeout(sendTimer);
+    sendTimer = setTimeout(function () {
+      S.scen = SOS_MAP[S.sos.type]; S.sosSent = true; S.done = []; S.safeAt = null; S.t0 = Date.now(); S.screen = 'alert';
+      stopDash(); dash.n = 0; dash.you = null; dash.label = 'SOS received: ' + T.en[S.sos.type] + (S.sos.loc ? ', F-wing floor 2' : ', location not shared') + ' (' + hhmm(Date.now()) + ')';
+      render(); shake();
+    }, 1400);
+  }
+  function medicalSos() {
+    openSos(); S.sos.type = 'medical'; S.sos.loc = true; render();
+    setTimeout(sendSos, reduce.matches ? 0 : 700);
+  }
+  function allClear() {
+    if (S.screen === 'home' || S.screen === 'clear' || S.screen === 'guides' || S.screen === 'sos') trigger('flood');
+    clearTimeout(sendTimer); S.calling = false; S.screen = 'clear'; stopDash(); dash.label = 'All clear sent at ' + hhmm(Date.now()); render();
+  }
+  function startCall() { S.calling = true; render(); }
+  function goHome() { clearTimeout(sendTimer); S.calling = false; S.screen = 'home'; S.sosSent = false; S.guide = null; render(); }
+  function setLang(l) { S.lang = l; render(); }
+  function reset() { stopTour(); clearTimeout(sendTimer); stopDash(); dash.label = 'No active alert'; dash.n = 0; dash.you = null; var lang = 'en'; S.lang = lang; fresh(); S.screen = 'home'; S.scen = null; render(); }
+
+  /* taps on the phone */
+  view.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]');
+    if (!b || b.tagName === 'INPUT') return;
+    stopTour();
+    var a = b.getAttribute('data-act');
+    switch (a) {
+      case 'open': openAlert(); break;
+      case 'step': var i = +b.getAttribute('data-i'); S.done[i] = !S.done[i]; render(); break;
+      case 'safe': markSafe(); break;
+      case 'call': startCall(); break;
+      case 'hang': S.calling = false; render(); break;
+      case 'sos': openSos(); break;
+      case 'pick': S.sos.type = b.getAttribute('data-k'); render(); break;
+      case 'send': sendSos(); break;
+      case 'arrived': goHome(); break;
+      case 'home': goHome(); break;
+      case 'lang': setLang(S.lang === 'en' ? 'ar' : 'en'); break;
+      case 'guides': S.screen = 'guides'; S.guide = null; render(); break;
+      case 'guide': S.screen = 'guides'; S.guide = b.getAttribute('data-k'); render(); break;
+    }
+  });
+  view.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'loc-share') { stopTour(); S.sos.loc = e.target.checked; render(); }
+  });
+
+  /* buttons in the story */
+  var DO = {
+    flood: function () { trigger('flood'); },
+    lockdown: function () { trigger('lockdown'); },
+    fire: function () { trigger('fire'); },
+    open: openAlert,
+    tick: tickNext,
+    safe: markSafe,
+    'sos-open': openSos,
+    'sos-medical': medicalSos,
+    call: function () { ensureAlert(); startCall(); },
+    ar: function () { setLang('ar'); },
+    en: function () { setLang('en'); },
+    clear: allClear,
+    reset: reset
+  };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-do]');
+    if (!b) return;
+    stopTour();
+    var fn = DO[b.getAttribute('data-do')];
+    if (!fn) return;
+    fn();
+    if (!desktop.matches || b.closest('.hero')) stage.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  /* ---------- auto play for the exhibition screen ---------- */
+  var TOUR = [
+    ['ch-staff', function () { trigger('flood'); }, 3200],
+    ['ch-steps', openAlert, 2600],
+    ['ch-steps', tickNext, 1300],
+    ['ch-steps', tickNext, 1300],
+    ['ch-steps', tickNext, 1500],
+    ['ch-safe', markSafe, 3600],
+    ['ch-lang', function () { setLang('ar'); }, 3800],
+    ['ch-lang', function () { setLang('en'); }, 1500],
+    ['ch-clear', allClear, 3200],
+    ['ch-sos', openSos, 1800],
+    ['ch-sos', function () { S.sos.type = 'medical'; render(); }, 1300],
+    ['ch-sos', function () { S.sos.loc = true; render(); }, 1300],
+    ['ch-sos', sendSos, 4600],
+    ['ch-sensor', function () { trigger('fire'); }, 3200],
+    ['ch-sensor', openAlert, 3600],
+    ['ch-call', startCall, 3200],
+    ['ch-call', function () { S.calling = false; render(); }, 1400],
+    ['ch-clear', allClear, 3600],
+    ['ch-staff', function () { trigger('lockdown'); }, 3000],
+    ['ch-staff', openAlert, 3800],
+    ['ch-clear', allClear, 3600]
+  ];
+  var tour = { on: false, i: 0, timer: null };
+  function setPlayButtons(on) {
+    document.querySelectorAll('[data-play]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(on));
+      b.querySelector('svg').innerHTML = on ? ICONS.stop : ICONS.play;
+      b.querySelector('span').textContent = on ? 'Stop the demo' : 'Play the demo';
+    });
+  }
+  function stepTour() {
+    if (!tour.on) return;
+    var item = TOUR[tour.i % TOUR.length];
+    tour.i += 1;
+    var ch = document.getElementById(item[0]);
+    if (ch && desktop.matches) ch.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
+    item[1]();
+    tour.timer = setTimeout(stepTour, item[2]);
+  }
+  function startTour() {
+    tour.on = true; tour.i = 0; setPlayButtons(true);
+    if (!desktop.matches) stage.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+    stepTour();
+  }
+  function stopTour() {
+    if (!tour.on) return;
+    tour.on = false; clearTimeout(tour.timer); setPlayButtons(false);
+  }
+  document.querySelectorAll('[data-play]').forEach(function (b) {
+    b.addEventListener('click', function (e) { e.stopPropagation(); if (tour.on) stopTour(); else startTour(); });
+  });
+  ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) {
+      if (!tour.on) return;
+      if (ev === 'keydown' && e.target && e.target.closest && e.target.closest('[data-play]')) return;
+      stopTour();
+    }, { passive: true });
+  });
+
+  /* highlight the chapter in view */
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { en.target.classList.toggle('is-active', en.isIntersecting); });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    document.querySelectorAll('[data-ch]').forEach(function (s) { io.observe(s); });
+  }
+
+  setInterval(function () { document.getElementById('clock').textContent = hhmm(Date.now()); }, 15000);
+
+  /* opens on an incoming flood alert, so the first view shows what the app does */
+  fresh();
+  S.t0 = Date.now();
+  startDash(label('flood'));
+  render();
+})();
+</script>
+
+</body>
+</html>
